@@ -1,7 +1,8 @@
 import { avisarThiago } from "@/lib/ea-flow-bridge";
 import { envioRealLigado, LIMITES } from "./config";
+import { elegivel } from "./cadencia";
 import type { Deps } from "./orquestrador";
-import { pausaPorBounce } from "./plano";
+import { pausaPorBounce, referenciaDoPlano } from "./plano";
 import { dataIso, inicioDoDia, partesBr } from "./tempo";
 
 /**
@@ -223,7 +224,12 @@ export async function verificarAlertas(
     );
     // Lead com bloqueio recente (sem texto no kit, domínio sem MX) mostra que a rodada passou e tentou: o motivo é dele, não da fila.
     const historico = await db.historico(atrasados.map((c) => c.id));
-    leadsTravados = atrasados.filter((c) => !(historico.get(c.id) ?? []).some((h) => h.tipo === "bloqueio" && h.data.getTime() > limite48h)).length;
+    // Mesma regra do orquestrador: quem ele não considera (cadência vencida) não está travado.
+    const hoje = referenciaDoPlano(agora).inicio;
+    leadsTravados = atrasados.filter((c) => {
+      const hist = historico.get(c.id) ?? [];
+      return elegivel(c, hist, hoje) && !hist.some((h) => h.tipo === "bloqueio" && h.data.getTime() > limite48h);
+    }).length;
   }
 
   // 5. Obter teto de IA atingido hoje

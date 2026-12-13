@@ -48,7 +48,12 @@ export type LeadCadencia = {
   linkedinDecisor: boolean;
   /** E-mail em lista de supressão (opt-out ou bounce em outro cadastro com o mesmo endereço). */
   emailSuprimido?: boolean;
+  /** O kit não traz texto de e-mail: o e-mail não é canal da cadência (sem_texto_de_email_no_kit). */
+  semTextoDeEmail?: boolean;
 };
+
+/** `cadencia.etapaAtual` de quem passou da janela de 21 dias: sem próximo toque. */
+export const ETAPA_ENCERRADA = "encerrada";
 
 /** Fato real de saída (nunca simulado) ou falha, em ordem qualquer. */
 export type Historico = { canal: string; tipo: string; data: Date; toque?: string | null };
@@ -87,7 +92,7 @@ export function canaisDisponiveis(l: LeadCadencia): Set<CanalCadencia> {
   const ok = (c: CanalCadencia) => !l.canaisEncerrados.includes(c);
   const s = new Set<CanalCadencia>();
   if (l.instagram && ok("dm") && l.statusEntrega.dm !== "falhou") s.add("dm");
-  if (emailValido(l.email) && ok("email") && l.statusEntrega.email !== "devolvido" && !l.emailSuprimido && !l.optOut) s.add("email");
+  if (emailValido(l.email) && ok("email") && l.statusEntrega.email !== "devolvido" && !l.emailSuprimido && !l.optOut && !l.semTextoDeEmail) s.add("email");
   if (digitos(l.whatsapp).length >= 10 && ok("whatsapp") && l.statusEntrega.whatsapp !== "sem_whatsapp") s.add("whatsapp");
   if (l.linkedinDecisor && ok("linkedin")) s.add("linkedin");
   if (digitos(l.whatsapp).length >= 10 && ok("ligacao")) s.add("ligacao"); // o telefone é o número do WhatsApp
@@ -192,6 +197,13 @@ export function agendamentoDoLead(l: LeadCadencia, hist: Historico[], hoje: Date
   if (p.length === 0) return null;
   const primeiro = [...p].sort((a, b) => a.devidoEm.getTime() - b.devidoEm.getTime() || a.dia - b.dia)[0];
   return { toque: primeiro.toque, canal: primeiro.canal, em: primeiro.devidoEm, dia: primeiro.dia };
+}
+
+/** Estaria na cadência, mas o 1º toque passou da janela. */
+export function cadenciaVencida(l: LeadCadencia, hist: Historico[], hoje: Date): boolean {
+  if (l.pausada || l.optOut || !ETAPAS_NA_CADENCIA.includes(l.etapa)) return false;
+  const d0 = d0Do(l, hist, hoje);
+  return !!d0 && hoje.getTime() - d0.getTime() > LIMITES.janelaCadenciaDias * 86_400_000;
 }
 
 /** O lead entra na cadência? (Etapa ativa, sem pausa, sem opt-out, 1º toque dentro da janela.) */
