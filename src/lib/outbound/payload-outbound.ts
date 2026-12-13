@@ -7,6 +7,7 @@ import type { Pesos } from "@/lib/crm/pesos";
 import { decisorDoDossie, linkedinDoDossie } from "@/lib/crm/telas/dossie";
 import { CANAIS_ENTREGA, ESTADOS_ENTREGA, etapaDe, type StatusEntrega, type Temperatura } from "@/lib/crm/tipos";
 import type { Historico } from "./cadencia";
+import { partesDoKit } from "./kit";
 import { ETAPAS_NA_CADENCIA } from "./cadencia";
 import { lerCaixaDoGraph } from "./caixa";
 import { REMETENTE } from "./config";
@@ -78,6 +79,8 @@ export function outboundDb(payload: Payload): OutboundDb {
                 { "statusEntrega.dm": { equals: "falhou" } },
                 // Com e-mail e ainda sem toque nenhum: o e-mail 1 sai antes da DM (cadencia.d0Do).
                 { and: [{ "origem.primeiroToqueEm": { exists: false } }, { email: { exists: true } }] },
+              // Quem tem agenda gravada é relido mesmo antigo, para encerrar a cadência quando vencer.
+              { "cadencia.proximoCanal": { exists: true } },
               ],
             },
           ],
@@ -91,6 +94,7 @@ export function outboundDb(payload: Payload): OutboundDb {
           dealStatus: true,
           temperatura: true,
           dossie: true,
+          kit: true,
           statusEntrega: true,
           cadencia: { pausada: true, proximoCanal: true, proximoToqueEm: true, etapaAtual: true, canaisEncerrados: true },
           origem: { primeiroToqueEm: true },
@@ -115,6 +119,7 @@ export function outboundDb(payload: Payload): OutboundDb {
           statusEntrega: Object.fromEntries(CANAIS_ENTREGA.map((c) => [c, ent[c] ?? ESTADOS_ENTREGA[c][0]])) as StatusEntrega,
           primeiroToqueEm: data(d.origem?.primeiroToqueEm),
           linkedinDecisor: linkedinDoDossie(d.dossie) !== null || decisorDoDossie(d.dossie) !== null,
+          semTextoDeEmail: !partesDoKit(d.kit, "email1"),
           agendaGravada: { canal: txt(cad.proximoCanal), em: data(cad.proximoToqueEm), etapaAtual: txt(cad.etapaAtual) },
         };
       });

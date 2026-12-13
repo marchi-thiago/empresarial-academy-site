@@ -88,6 +88,7 @@ export function situacaoDaCadencia(
   cad: { etapaAtual?: unknown; motivoPausa?: unknown } = {},
 ): string {
   if (l.pausada) return `pausada (${typeof cad.motivoPausa === "string" && cad.motivoPausa ? cad.motivoPausa : "sem motivo"})`;
+  if (cad.etapaAtual === "encerrada") return "encerrada (passou de 21 dias do 1º toque)";
   if (l.proximoCanal || l.primeiroToqueEm || cad.etapaAtual) return "ativa";
   return "ainda não começou (nenhum toque agendado nem enviado)";
 }

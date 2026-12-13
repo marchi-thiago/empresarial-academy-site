@@ -7,6 +7,8 @@ import type { Etapa } from "@/lib/crm/tipos";
 import type { SendOutlookMailParams } from "@/lib/assessor/microsoft-graph";
 import {
   agendamentoDoLead,
+  cadenciaVencida,
+  ETAPA_ENCERRADA,
   emailDeExemplo,
   elegivel,
   emailDevido,
@@ -204,7 +206,16 @@ export async function rodar(d: Deps, opcoes: { dry?: boolean; semEmail?: boolean
   for (const bruto of leads) {
     const lead: LeadCandidato = { ...bruto, emailSuprimido: bruto.emailSuprimido || (!!bruto.email && suprimidos.has(bruto.email.trim().toLowerCase())) };
     const hist = historico.get(lead.id) ?? [];
-    if (!elegivel(lead, hist, hoje)) continue;
+    if (!elegivel(lead, hist, hoje)) {
+      // Fora da cadência não fica agenda antiga gravada: vencida vira "encerrada"; e-mail sem texto no kit só é limpo.
+      const ag = lead.agendaGravada;
+      const vencida = cadenciaVencida(lead, hist, hoje) && ag.etapaAtual !== ETAPA_ENCERRADA;
+      if (!dry && (vencida || (lead.semTextoDeEmail && ag.canal === "email"))) {
+        await db.gravarAgenda(lead.id, { canal: null, em: null, etapaAtual: vencida ? ETAPA_ENCERRADA : null });
+        agendados++;
+      }
+      continue;
+    }
     leadsPorId.set(lead.id, lead);
     nomes.set(lead.id, lead.nome);
 
