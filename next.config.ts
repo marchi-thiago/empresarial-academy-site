@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
       // URLs do site antigo (construtor da Hostinger, tudo sob /pages/) ainda indexadas no Google.
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/pages/sobre", destination: "/institucional", permanent: true },
+      { source: "/pages/sobre.html", destination: "/institucional", permanent: true },
       { source: "/pages/contato", destination: "/contato", permanent: true },
       { source: "/pages/blog", destination: "/blog", permanent: true },
       { source: "/pages/servicos", destination: "/servicos", permanent: true },
