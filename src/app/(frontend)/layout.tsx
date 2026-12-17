@@ -34,7 +34,6 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.founder }],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "pt_BR",

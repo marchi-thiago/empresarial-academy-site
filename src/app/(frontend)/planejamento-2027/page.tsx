@@ -11,6 +11,7 @@ import { depoimentosVideo } from "@/lib/content";
  */
 export const metadata: Metadata = {
   title: "Planejamento Empresarial 2027 | Entre em 2027 com o plano pronto",
+  alternates: { canonical: "/planejamento-2027" },
   description:
     "Consultoria de Planejamento Empresarial 2027: diagnóstico com números reais, metas apoiadas no caixa, plano comercial, estrutura e plano de 90 dias com acompanhamento.",
 };

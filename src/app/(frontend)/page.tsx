@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +15,8 @@ import { VideoTestimonial } from "@/components/VideoTestimonial";
 import { depoimentosVideo, sistemasVideo, type SistemaVideo } from "@/lib/content";
 import { SistemaCard } from "@/components/SistemaCard";
 import { servicosMenu, siteConfig } from "@/lib/site-config";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const numeros = [
   {
