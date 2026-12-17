@@ -4,16 +4,6 @@ import { PageHero } from "@/components/layout/PageHero";
 import { PostCard } from "@/components/blog/PostCard";
 import { getPublishedPosts, getBlogCategories } from "@/lib/payload";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Artigos práticos sobre gestão, vendas, processos e liderança para empresários e gestores de PMEs.",
-  alternates: {
-    canonical: "/blog",
-    types: { "application/rss+xml": "/blog/rss.xml" },
-  },
-};
-
 // Revalida periodicamente para refletir publicações do CMS.
 export const revalidate = 60;
 
@@ -25,6 +15,20 @@ function pageHref(categoria: string | undefined, page: number) {
   if (page > 1) params.set("pagina", String(page));
   const qs = params.toString();
   return qs ? `/blog?${qs}` : "/blog";
+}
+
+// Cada categoria e página é canônica de si mesma, para o Google poder indexá-las.
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { categoria, pagina } = await searchParams;
+  return {
+    title: "Blog",
+    description:
+      "Artigos práticos sobre gestão, vendas, processos e liderança para empresários e gestores de PMEs.",
+    alternates: {
+      canonical: pageHref(categoria, Math.max(1, Number(pagina) || 1)),
+      types: { "application/rss+xml": "/blog/rss.xml" },
+    },
+  };
 }
 
 export default async function BlogPage({ searchParams }: Props) {
