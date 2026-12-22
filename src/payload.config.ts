@@ -88,6 +88,8 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
+      // O gerador usa o EaIcon (next/image), que não funciona no ImageResponse. Painel privado não precisa de prévia.
+      defaultOGImageType: "off",
       titleSuffix: "— EA HUB",
       // Favicon da aba do navegador no EA HUB = logo oficial da Empresarial
       // Academy (substitui o ícone padrão do Payload).
