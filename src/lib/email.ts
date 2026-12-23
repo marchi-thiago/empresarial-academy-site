@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import nodemailer from "nodemailer";
 import { siteConfig } from "@/lib/site-config";
+import { avisarThiago } from "@/lib/ea-flow-bridge";
 
 type LeadEmail = {
   subject: string;
@@ -123,21 +124,27 @@ export async function sendMail({
 }
 
 /**
- * Envia o lead por e-mail para a equipe (tabela rótulo→valor).
- * Nunca lança — o fluxo do formulário não deve quebrar por causa do e-mail.
+ * Envia o lead para a equipe: e-mail (tabela rótulo→valor) e aviso no WhatsApp do Thiago.
+ * Só por e-mail, os leads de 12/2026 passaram sem ninguém ver.
+ * Nunca lança — o fluxo do formulário não deve quebrar por causa do aviso.
  */
 export async function sendLeadEmail({
   subject,
   fields,
   replyTo,
 }: LeadEmail): Promise<{ ok: boolean; via: string }> {
-  return sendMail({
-    subject,
-    html: buildHtml(subject, fields),
-    text: buildText(subject, fields),
-    from:
-      process.env.LEADS_FROM_EMAIL ||
-      "Empresarial Academy <onboarding@resend.dev>",
-    replyTo,
-  });
+  const text = buildText(subject, fields);
+  const [email] = await Promise.all([
+    sendMail({
+      subject,
+      html: buildHtml(subject, fields),
+      text,
+      from:
+        process.env.LEADS_FROM_EMAIL ||
+        "Empresarial Academy <onboarding@resend.dev>",
+      replyTo,
+    }),
+    avisarThiago(`🔔 ${text}`),
+  ]);
+  return email;
 }
