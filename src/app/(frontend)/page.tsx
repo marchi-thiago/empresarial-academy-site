@@ -46,7 +46,7 @@ const numeros = [
 ];
 
 /** Sistemas em destaque na home; a lista completa fica em /solucoes-com-ia. */
-const sistemasDestaque = ["ea-flow", "ea-post", "contratos"]
+const sistemasDestaque = ["ea-flow", "ea-post", "diagnostico"]
   .map((slug) => sistemasVideo.find((s) => s.slug === slug))
   .filter((s): s is SistemaVideo => Boolean(s));
 

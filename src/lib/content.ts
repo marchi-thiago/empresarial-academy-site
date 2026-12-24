@@ -854,8 +854,6 @@ export const sistemasVideo: SistemaVideo[] = [
   },
   {
     slug: "ea-ads",
-    youtubeId: "4u5IzwGsUWs",
-    publicadoEm: "2026-09-29",
     nome: "EA Ads",
     grupo: "Atrair clientes",
     problema: "Anúncio no Google sem acompanhamento queima verba sem ninguém perceber.",
@@ -881,8 +879,6 @@ export const sistemasVideo: SistemaVideo[] = [
   },
   {
     slug: "contratos",
-    youtubeId: "568sQG_mixU",
-    publicadoEm: "2026-09-30",
     nome: "Contratos e assinatura",
     grupo: "Formalizar a venda",
     problema: "Proposta e contrato feitos à mão atrasam o fechamento e abrem espaço para erro.",
@@ -899,8 +895,6 @@ export const sistemasVideo: SistemaVideo[] = [
   },
   {
     slug: "ea-hub",
-    youtubeId: "4KSaVWny9CU",
-    publicadoEm: "2026-09-29",
     nome: "EA HUB",
     grupo: "Diagnosticar e gerir",
     problema: "Informação espalhada em planilhas e ferramentas soltas.",
