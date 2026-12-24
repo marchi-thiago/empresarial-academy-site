@@ -59,12 +59,12 @@ Retomar: desfazer o passo e conferir no Kanban (`/eahub/crm`) e na Fila do dia (
 
 Meta interna: atender em até 48 horas. Prazo legal: 15 dias (LGPD, art. 19, II).
 
-1. **Reconhecer o pedido.** Chega por `privacidade@` ou `dpo@`, pelo link de descadastro do e-mail (`/api/marketing/sair`) ou em resposta com "sair", "pare", "não quero" em qualquer canal. O orquestrador já trata o descadastro e a resposta de e-mail com esse pedido sozinho; o resto é com o Thiago.
+1. **Reconhecer o pedido.** Chega por `contato@`, pelo link de descadastro do e-mail (`/api/marketing/sair`) ou em resposta com "sair", "pare", "não quero" em qualquer canal. O orquestrador já trata o descadastro e a resposta de e-mail com esse pedido sozinho; o resto é com o Thiago.
 2. **Suprimir.** Na ficha do lead, **Mover para...** **Saiu da lista**. O CRM marca `marketingOptOut` e `nurtureOptOut`, pausa a cadência e o lead sai do orquestrador de e-mail, da nutrição mensal e do pedido de indicação.
-3. **DM do Hunter: lacuna conhecida.** O Hunter marca "não contatar" quando o próprio lead pede na resposta à DM, mas **não lê** o descadastro feito no site. Se o pedido veio por e-mail ou WhatsApp, confira no Hunter (tela Leads) se o lead aparece como opt-out. Sincronizar essa direção está em `PENDENCIAS-THIAGO.md`.
+3. **Conferir os três sistemas.** O Hunter lê a marca do CRM a cada sincronização. Para ver se alguém bloqueado ainda está liberado em outro cadastro, ou se está numa fila feita à mão, rode `scripts/nao-contatar.py`, no repositório do Hunter.
 4. **Exclusão definitiva** (art. 18, VI): apagar nome, empresa, telefone, e-mail, bio e dossiê do cadastro, mantendo só o identificador necessário para ele não ser captado de novo. Nunca mexer em histórico do git.
 5. **Confirmar ao titular** em uma linha cordial, sem tentar reter.
-6. **Retenção de 12 meses sem interação** está prevista em `LGPD.md`, mas **ainda não é automática**. Até virar rotina, fazer a revisão manual a cada trimestre.
+6. **Retenção de 12 meses sem interação** está prevista em `LGPD.md`, mas **ainda não é automática**. A rotina precisa estar no ar antes de 24/07/2027, quando vence o cadastro mais antigo.
 
 ---
 

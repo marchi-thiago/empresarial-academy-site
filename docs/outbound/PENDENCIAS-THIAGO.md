@@ -26,7 +26,6 @@ Nenhum envio real acontece sem você ligar (ver `RUNBOOK.md`).
 | 18 | Ligar o envio real do e-mail (`OUTBOUND_ENVIO_REAL`) e `OUTBOUND_LER_CAIXA` | e-mail real e leitura de respostas | 10 min |
 | 22 | Lista de seguidores da página da EA no LinkedIn (F10) | fila do LinkedIn por seguidores (decisores do dossiê já entram) | 15 min |
 | 23 | Hunter chamar `POST /api/outbound/heartbeat` (feito por sessão de IA no repositório do Hunter) | alertas de sinal de vida, sincronização e teto de IA | técnico |
-| 24 | Hunter ler o descadastro feito no site (sync no sentido site para Hunter) | LGPD: lead que saiu da lista no site não receber DM | técnico |
 | 25 | Rotina de retenção de 12 meses sem interação (`LGPD.md`) e exemplos de mensagens que geraram reunião para a IA do Hunter | LGPD e F11 (ainda não existem) | técnico |
 
 ---
@@ -379,9 +378,9 @@ A fila `/eahub/crm/linkedin` já mostra os decisores achados nos dossiês. Para 
 
 Contrato em `RUNBOOK.md`, seção 8: `POST /api/outbound/heartbeat` com `Authorization: Bearer <CRON_SECRET>` e JSON `{ status, pid, ia_teto_atingido, chamadas_ia, teto_ia, ultima_sincronizacao }`, a cada 15 minutos (o worker já tem `baterCoracao` e o chamador do orquestrador, que já usa o mesmo segredo em `OUTBOUND_TICK_SECRET`). GET não grava nada. Sem isso os três alertas ligados ao Hunter ficam quietos. Não exige ação sua além de aprovar a mudança no Hunter.
 
-## 24. Descadastro do site chegar ao Hunter (técnico)
+## 24. Descadastro do site chegar ao Hunter (feito)
 
-O site marca `marketingOptOut` e `nurtureOptOut` e a etapa Saiu da lista, mas o Hunter só marca "não contatar" quando o próprio lead pede na resposta à DM. O sync do Hunter só escreve no site, nunca lê. Até corrigir, um pedido de saída feito por e-mail ou WhatsApp precisa ser conferido à mão no Hunter (RUNBOOK, seção 4).
+O Hunter lê a marca do CRM a cada sincronização e para de contatar o lead.
 
 ## 25. Retenção e exemplos para a IA (técnico, ainda não existem)
 
