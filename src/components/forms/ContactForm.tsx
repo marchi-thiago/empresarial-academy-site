@@ -61,6 +61,8 @@ export function ContactForm() {
         if (data.errors.email) emailAvisado.current = payload.email;
         setErrors(data.errors);
         setStatus("idle");
+        // no celular o campo com erro fica acima da tela: sem isto o envio parece ter passado
+        (form.elements.namedItem(Object.keys(data.errors)[0]) as HTMLElement | null)?.focus();
       } else {
         setStatus("error");
       }
