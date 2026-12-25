@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 
 type Errors = Record<string, string>;
@@ -21,6 +21,7 @@ const inputClass =
 export function ContactForm() {
   const [telefone, setTelefone] = useState("");
   const [errors, setErrors] = useState<Errors>({});
+  const emailAvisado = useRef(""); // já avisado: reenviar o mesmo endereço confirma
   const [status, setStatus] = useState<Status>("idle");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -37,6 +38,7 @@ export function ContactForm() {
       assunto: String(fd.get("assunto") ?? ""),
       mensagem: String(fd.get("mensagem") ?? ""),
       consentimento: fd.get("consentimento") === "on",
+      conferirEmail: fd.get("email") !== emailAvisado.current,
       website: String(fd.get("website") ?? ""), // honeypot
     };
 
@@ -56,6 +58,7 @@ export function ContactForm() {
 
       const data = await res.json().catch(() => ({}));
       if (data.errors) {
+        if (data.errors.email) emailAvisado.current = payload.email;
         setErrors(data.errors);
         setStatus("idle");
       } else {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendLeadEmail } from "@/lib/email";
+import { avisoDoEmail } from "@/lib/email-digitado";
 import { saveLead } from "@/lib/leads";
 import { sendRdConversion } from "@/lib/rdstation";
 import {
@@ -20,6 +21,8 @@ type Payload = {
   instagram?: string;
   diagnosticId?: string;
   consentimento?: boolean;
+  /** O formulário sabe mostrar o aviso de domínio errado e reenviar (ver avisoDoEmail). */
+  conferirEmail?: boolean;
   origem?: string;
   /** Slug do material baixado (DownloadButton) — resolve a categoria no servidor, nunca confia no cliente. */
   materialSlug?: string;
@@ -87,6 +90,10 @@ export async function POST(request: Request) {
   const errors: Record<string, string> = {};
   if (nome.length < 2) errors.nome = "Informe seu nome.";
   if (!EMAIL_RE.test(email)) errors.email = "Informe um e-mail válido.";
+  else if (body.conferirEmail === true) {
+    const aviso = await avisoDoEmail(email);
+    if (aviso) errors.email = aviso;
+  }
   if (body.consentimento !== true)
     errors.consentimento = "É necessário aceitar receber os contatos.";
 

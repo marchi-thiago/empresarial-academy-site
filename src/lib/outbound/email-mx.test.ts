@@ -14,6 +14,10 @@ describe("dominioRecebeEmail", () => {
     expect(await dominioRecebeEmail("so-a.com", { mx: async () => [], a: async () => ["1.2.3.4"] })).toBe(false);
   });
 
+  it("MX nulo (RFC 7505) reprova", async () => {
+    expect(await dominioRecebeEmail("nulo.com", { mx: async () => [{ exchange: "", priority: 0 }], a: async () => [] })).toBe(false);
+  });
+
   it("reprova domínio que não existe", async () => {
     const r = { mx: async () => { throw erro("ENOTFOUND"); }, a: async () => { throw erro("ENOTFOUND"); } };
     expect(await dominioRecebeEmail("nao-existe-xyz.com", r)).toBe(false);

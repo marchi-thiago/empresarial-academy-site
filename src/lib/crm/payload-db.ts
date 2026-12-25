@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import type { Payload } from "payload";
-import { finalDoWhatsapp, normalizarEmail, normalizarHandle } from "./identificar";
+import { DDD_SEM_NONO, finalDoWhatsapp, normalizarEmail, normalizarHandle, PREFIXO_BR } from "./identificar";
 import { resolverPesos, type Pesos } from "./pesos";
 import type { CrmDb } from "./registrar";
 import type { EstadoLead } from "./regras";
@@ -147,7 +147,7 @@ export function crmDb(payload: Payload): CrmDb {
 
 /**
  * Acha o lead por id, hunterId, @ do Instagram, e-mail ou WhatsApp (nessa ordem).
- * Retorna o id ou null. ponytail: WhatsApp compara os 11 últimos dígitos por SQL
+ * Retorna o id ou null. ponytail: WhatsApp compara a chave de `finalDoWhatsapp` por SQL
  * (varre a tabela leads, hoje ~1,4 mil linhas); trocar por coluna normalizada se passar de dezenas de milhares.
  */
 export async function encontrarLead(payload: Payload, ref: RefLead): Promise<number | null> {
@@ -186,8 +186,8 @@ export async function encontrarLead(payload: Payload, ref: RefLead): Promise<num
     const pool = (payload.db as unknown as { pool?: { query: (s: string, p: unknown[]) => Promise<{ rows: { id: number }[] }> } }).pool;
     if (fim && pool) {
       const r = await pool.query(
-        "SELECT id FROM leads WHERE whatsapp IS NOT NULL AND right(regexp_replace(whatsapp, '\\D', '', 'g'), 11) = $1 ORDER BY id LIMIT 1",
-        [fim],
+        "SELECT id FROM leads WHERE whatsapp IS NOT NULL AND regexp_replace(regexp_replace(regexp_replace(whatsapp, '\\D', '', 'g'), $2, ''), $3, '\\&9') = $1 ORDER BY id LIMIT 1",
+        [fim, PREFIXO_BR, DDD_SEM_NONO],
       );
       if (r.rows[0]) return r.rows[0].id;
     }

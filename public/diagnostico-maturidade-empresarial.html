@@ -1078,6 +1078,7 @@ form.addEventListener('change', e=>{
 // ---------- Entry gate (captura leve antes das perguntas) ----------
 const EMAIL_RE_ENTRY = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let entryData = null;
+let emailAvisado = ''; // já avisado: reenviar o mesmo endereço confirma
 
 document.getElementById('entryForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
@@ -1092,6 +1093,7 @@ document.getElementById('entryForm').addEventListener('submit', async (e)=>{
   let ok = true;
   document.getElementById('entryErrNome').style.display = nome.length < 2 ? 'block' : 'none';
   if(nome.length < 2) ok = false;
+  document.getElementById('entryErrEmail').textContent = 'Informe um e-mail válido.';
   document.getElementById('entryErrEmail').style.display = !EMAIL_RE_ENTRY.test(email) ? 'block' : 'none';
   if(!EMAIL_RE_ENTRY.test(email)) ok = false;
   document.getElementById('entryErrWhatsapp').style.display = whatsapp.length < 8 ? 'block' : 'none';
@@ -1121,6 +1123,7 @@ document.getElementById('entryForm').addEventListener('submit', async (e)=>{
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         nome, email, whatsapp, instagram, consentimento,
+        conferirEmail: email !== emailAvisado,
         origem: 'Diagnóstico de Maturidade Empresarial — Início',
         extra: entryExtra
       })
@@ -1129,6 +1132,17 @@ document.getElementById('entryForm').addEventListener('submit', async (e)=>{
       const data = await res.json();
       if (data.diagnosticId) {
         entryData.diagnosticId = data.diagnosticId;
+      }
+    } else if (res.status === 422) {
+      const aviso = (await res.json()).errors?.email;
+      if (aviso) {
+        emailAvisado = email;
+        document.getElementById('entryErrEmail').textContent = aviso;
+        document.getElementById('entryErrEmail').style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Começar o diagnóstico →';
+        document.getElementById('entryEmail').focus();
+        return;
       }
     }
   } catch (err) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendLeadEmail } from "@/lib/email";
+import { avisoDoEmail } from "@/lib/email-digitado";
 import { saveLead } from "@/lib/leads";
 import { sendContatoConfirmacaoEmail } from "@/lib/nurture-emails";
 import { enviarWhatsappDoSite } from "@/lib/ea-flow-bridge";
@@ -18,6 +19,8 @@ type Payload = {
   assunto?: string;
   mensagem?: string;
   consentimento?: boolean;
+  /** O formulário sabe mostrar o aviso de domínio errado e reenviar (ver avisoDoEmail). */
+  conferirEmail?: boolean;
   website?: string; // honeypot
 };
 
@@ -50,6 +53,10 @@ export async function POST(request: Request) {
   const errors: Record<string, string> = {};
   if (nome.length < 2) errors.nome = "Informe seu nome.";
   if (!EMAIL_RE.test(email)) errors.email = "Informe um e-mail válido.";
+  else if (body.conferirEmail === true) {
+    const aviso = await avisoDoEmail(email);
+    if (aviso) errors.email = aviso;
+  }
   if (telefone.replace(/\D/g, "").length < 10)
     errors.telefone = "Informe um telefone válido.";
   if (mensagem.length < 10) errors.mensagem = "Conte um pouco mais (mín. 10 caracteres).";
