@@ -130,7 +130,7 @@ Número sem WhatsApp:
 - Dois eventos do mesmo lead em chamadas simultâneas podem sobrescrever o estado um do outro
   (leitura e gravação sem trava). No volume do piloto (dezenas por minuto) é aceitável; mandar
   em lote, em ordem, na mesma chamada, evita o problema.
-- `whatsapp` identifica o lead por DDD + número (11 últimos dígitos) com varredura da tabela
+- `whatsapp` identifica o lead por DDD + número (celular sem o nono dígito casa com o mesmo número com o 9) com varredura da tabela
   `leads`. Quando a base passar de dezenas de milhares de leads, criar coluna normalizada.
 - O Hunter, hoje, grava direto na tabela `leads`. Ele deve continuar assim para os dados do lead
   e passar a usar este endpoint para tudo que é **fato** (envio, resposta, falha).

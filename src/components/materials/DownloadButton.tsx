@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 
 function maskPhone(value: string) {
@@ -29,6 +29,7 @@ export function DownloadButton({
   const [whatsapp, setWhatsapp] = useState("");
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const emailAvisado = useRef(""); // já avisado: reenviar o mesmo endereço confirma
 
   function startDownload() {
     // Abre o arquivo (rota /baixar conta o download e redireciona).
@@ -45,6 +46,7 @@ export function DownloadButton({
       email: String(fd.get("email") ?? ""),
       whatsapp: String(fd.get("whatsapp") ?? ""),
       consentimento: fd.get("consentimento") === "on",
+      conferirEmail: fd.get("email") !== emailAvisado.current,
       origem: `Download: ${title}`,
       // A rota resolve a categoria do material por este slug (fonte
       // confiável, não confia em categoria vinda do cliente) — é o que liga
@@ -64,6 +66,7 @@ export function DownloadButton({
         return;
       }
       const data = await res.json().catch(() => ({}));
+      if (data.errors?.email) emailAvisado.current = payload.email;
       setErrors(data.errors ?? { geral: "Tente novamente." });
     } catch {
       setErrors({ geral: "Não foi possível agora. Tente novamente." });

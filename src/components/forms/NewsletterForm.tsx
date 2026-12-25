@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -27,6 +27,7 @@ export function NewsletterForm({
 }) {
   const [whatsapp, setWhatsapp] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const emailAvisado = useRef(""); // já avisado: reenviar o mesmo endereço confirma
   const [status, setStatus] = useState<Status>("idle");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -42,6 +43,7 @@ export function NewsletterForm({
       whatsapp: String(fd.get("whatsapp") ?? ""),
       instagram: String(fd.get("instagram") ?? ""),
       consentimento: fd.get("consentimento") === "on",
+      conferirEmail: fd.get("email") !== emailAvisado.current,
       origem,
       website: String(fd.get("website") ?? ""),
     };
@@ -59,6 +61,7 @@ export function NewsletterForm({
       }
       const data = await res.json().catch(() => ({}));
       if (data.errors) {
+        if (data.errors.email) emailAvisado.current = payload.email;
         setErrors(data.errors);
         setStatus("idle");
       } else setStatus("error");
