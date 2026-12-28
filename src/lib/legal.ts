@@ -8,7 +8,7 @@ export type LegalBlock =
 
 export type LegalSection = { title: string; blocks: LegalBlock[] };
 
-export const legalUpdatedAt = "Setembro de 2026";
+export const legalUpdatedAt = "Dezembro de 2026";
 
 export const privacidadeSections: LegalSection[] = [
   {
@@ -99,7 +99,7 @@ export const privacidadeSections: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Não utilizamos os dados de mensagens do Instagram, Messenger ou WhatsApp para fins de publicidade, e não os compartilhamos com terceiros além dos prestadores de serviço estritamente necessários à operação técnica do atendimento (ver seção 6). Você pode solicitar a exclusão do histórico da sua conversa a qualquer momento pelos canais de contato listados na seção 14.",
+        text: "Não utilizamos os dados de mensagens do Instagram, Messenger ou WhatsApp para fins de publicidade, e não os compartilhamos com terceiros além dos prestadores de serviço estritamente necessários à operação técnica do atendimento (ver seção 7). Você pode solicitar a exclusão do histórico da sua conversa a qualquer momento pelos canais de contato listados na seção 15.",
       },
     ],
   },
@@ -247,7 +247,7 @@ export const privacidadeSections: LegalSection[] = [
     blocks: [
       {
         type: "p",
-        text: "Seus dados pessoais podem ser transferidos para países fora do Brasil apenas quando necessário para a prestação de nossos serviços e com garantias adequadas de proteção (art. 33 da LGPD). Isso ocorre porque nossos prestadores, como Google, Meta, Microsoft, Vercel, Neon, Calendly e provedores de inteligência artificial, podem armazenar ou processar dados em servidores no exterior, principalmente nos Estados Unidos.",
+        text: "Seus dados pessoais podem ser transferidos para países fora do Brasil apenas quando necessário para a prestação de nossos serviços e com garantias adequadas de proteção (art. 33 da LGPD). Isso ocorre porque nossos prestadores, como Oracle, Google, Meta, Microsoft, Vercel, Neon, Calendly e provedores de inteligência artificial, podem armazenar ou processar dados em servidores no exterior, principalmente nos Estados Unidos.",
       },
     ],
   },
@@ -265,7 +265,7 @@ export const privacidadeSections: LegalSection[] = [
     blocks: [
       {
         type: "p",
-        text: "Podemos atualizar esta Política de Privacidade periodicamente. Notificaremos sobre mudanças significativas através de nosso site ou por e-mail. Última atualização: 5 de outubro de 2026.",
+        text: "Podemos atualizar esta Política de Privacidade periodicamente. Notificaremos sobre mudanças significativas através de nosso site ou por e-mail. Última atualização: 24 de dezembro de 2026.",
       },
     ],
   },
@@ -300,7 +300,7 @@ export const privacidadeSections: LegalSection[] = [
     ],
   },
   {
-    title: "16. Marketing de Atração (Inbound) e Comunicações por E-mail",
+    title: "17. Marketing de Atração (Inbound) e Comunicações por E-mail",
     blocks: [
       {
         type: "p",
@@ -308,7 +308,7 @@ export const privacidadeSections: LegalSection[] = [
       },
       {
         type: "p",
-        text: "Todo e-mail de acompanhamento traz um link de descadastro de um clique, que vale para os próximos envios. Medimos a abertura e o clique nos e-mails para melhorar o conteúdo. Os dados ficam em nosso CRM e em ferramentas de e-mail, agendamento e hospedagem contratadas como prestadores de serviço. A base legal segue a seção 5 e os seus direitos, a seção 10.",
+        text: "Todo e-mail de acompanhamento traz um link de descadastro, que vale para os próximos envios. Medimos a abertura e o clique nos e-mails para melhorar o conteúdo. Os dados ficam em nosso CRM e em ferramentas de e-mail, agendamento e hospedagem contratadas como prestadores de serviço. A base legal segue a seção 6 e os seus direitos, a seção 11.",
       },
     ],
   },
