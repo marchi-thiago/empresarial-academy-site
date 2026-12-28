@@ -1,13 +1,18 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/PageHero";
 import { PostCard } from "@/components/blog/PostCard";
+import { textosDaListagem } from "@/lib/blog-listagem";
 import { getPublishedPosts, getBlogCategories } from "@/lib/payload";
 
 // Revalida periodicamente para refletir publicações do CMS.
 export const revalidate = 60;
 
 type Props = { searchParams: Promise<{ categoria?: string; pagina?: string }> };
+
+// Metadados e página usam a mesma lista: uma consulta por requisição.
+const buscarCategorias = cache(getBlogCategories);
 
 function pageHref(categoria: string | undefined, page: number) {
   const params = new URLSearchParams();
@@ -20,12 +25,17 @@ function pageHref(categoria: string | undefined, page: number) {
 // Cada categoria e página é canônica de si mesma, para o Google poder indexá-las.
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { categoria, pagina } = await searchParams;
+  const currentPage = Math.max(1, Number(pagina) || 1);
+  const categorias = await buscarCategorias();
+  const { titulo, descricao } = textosDaListagem(
+    categorias.find((c) => c.slug === categoria),
+    currentPage,
+  );
   return {
-    title: "Blog",
-    description:
-      "Artigos práticos sobre gestão, vendas, processos e liderança para empresários e gestores de PMEs.",
+    title: titulo,
+    description: descricao,
     alternates: {
-      canonical: pageHref(categoria, Math.max(1, Number(pagina) || 1)),
+      canonical: pageHref(categoria, currentPage),
       types: { "application/rss+xml": "/blog/rss.xml" },
     },
   };
@@ -39,16 +49,22 @@ export default async function BlogPage({ searchParams }: Props) {
     categories,
   ] = await Promise.all([
     getPublishedPosts(12, currentPage, categoria),
-    getBlogCategories(),
+    buscarCategorias(),
   ]);
   const activeSlug = categoria && categoria !== "todas" ? categoria : "todas";
+  const categoriaAtiva = categories.find((c) => c.slug === categoria);
+  const { cabecalho, subtitulo } = textosDaListagem(categoriaAtiva, currentPage);
 
   return (
     <main>
       <PageHero
-        title="Blog Empresarial Academy"
-        subtitle="Conteúdo prático sobre gestão, vendas, processos e liderança."
-        crumbs={[{ label: "Blog" }]}
+        title={cabecalho}
+        subtitle={subtitulo}
+        crumbs={
+          categoriaAtiva
+            ? [{ label: "Blog", href: "/blog" }, { label: categoriaAtiva.name }]
+            : [{ label: "Blog" }]
+        }
         image="/images/banner-blog.jpg"
         imageAlt="Mão com caneta fazendo anotações e gráficos em papel, com notebook exibindo gráficos ao fundo"
       />
